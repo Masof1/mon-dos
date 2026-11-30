@@ -86,9 +86,9 @@
         props: [F, MAT(90, 180)],
         k: [
           { p: { hip: [140, 222], tl: 0, tu: 0, nk: 0, hd: -180, aN: [178, 180], aF: [176, 178], lN: KNEES_UP, lF: [-126, 92, 180] }, h: 0.8 },
-          { p: { hip: [140, 222], tl: 0, tu: 0, nk: -2, hd: -196, aN: [178, 180], aF: [176, 178], lN: KNEES_UP, lF: [-126, 92, 180] }, t: 0.9, h: 2.2 },
+          { p: { hip: [140, 222], tl: 0, tu: 0, nk: 8, hd: -214, aN: [178, 180], aF: [176, 178], lN: KNEES_UP, lF: [-126, 92, 180] }, t: 0.9, h: 2.2 },
         ],
-        lab: ['Relâcher', 'Tenir 3 s'],
+        lab: ['Relâcher', 'Menton rentré, tenir 3 s'],
       },
     },
     'wall-angels': {
@@ -140,7 +140,7 @@
         'Tiens 5 secondes sans que le bassin bascule, reviens. Change de côté.',
       ],
       attention: 'Autant de chaque côté. Pas plus d’un côté que de l’autre.',
-      pourquoi: 'Le gainage le mieux appuyé par les études pour la scoliose.',
+      pourquoi: 'Gainage recommandé pour la scoliose, sans charge sur la colonne.',
       scene: {
         props: [F, MAT(60, 270)],
         k: [
@@ -191,7 +191,7 @@
           { p: S({ hip: [200, 145], aN: [100, -15], aF: [98, -14], lN: [80, 100, 0], lF: [100, 82, 0] }), h: 0.5 },
           { p: S({ hip: [200, 145], aN: [12, 12], aF: [13, 13], lN: [80, 100, 0], lF: [100, 82, 0] }), t: 1, h: 1.8 },
         ],
-        lab: [null, 'Tenir 5 s'],
+        lab: ['Élastique sur le côté', 'Tenir 5 s sans tourner'],
       },
     },
     'extension-dos': {
@@ -242,7 +242,7 @@
         { nom: 'Ouvrir', ex: [['respiration-9090', 1, 6, 8, 0], ['rouleau-thoracique', 2, 8, 10, 30], ['suspension', 2, 30, 60, 60]] },
         { nom: 'Tête et épaules', ex: [['chin-tuck', 2, 10, 10, 20], ['wall-angels', 2, 10, 10, 30], ['face-pull', 3, 15, 15, 45]] },
         { nom: 'Gainage', ex: [['bird-dog', 2, 8, 8, 30], ['planche', 3, 20, 30, 30], ['pallof', 2, 8, 8, 30], ['extension-dos', 2, 10, 10, 45]] },
-        { nom: 'Finir', ex: [['etirement-pecs', 2, 30, 30, 10]] },
+        { nom: 'Finir', ex: [['etirement-pecs', 2, 30, 30, 0]] },
       ],
     },
     socle: {

@@ -15,7 +15,16 @@
     return { v: 1, sessions: [], draft: null };
   }
   let db = load();
+  // Séance oubliée (rien touché depuis 3 h) : on garde ce qui est fait, à l'heure de la dernière action.
+  let closedMsg = '';
+  if (db.draft && Date.now() - new Date(db.draft.maj || db.draft.debut) > 3 * 3600e3) {
+    const d = db.draft, done = Object.values(d.ex).some((x) => x.sets.some((t) => t.ok));
+    if (done) { d.fin = d.maj || d.debut; delete d.i; db.sessions.push(d); closedMsg = 'Séance laissée ouverte : enregistrée avec ce qui était fait.'; }
+    db.draft = null;
+    try { localStorage.setItem(KEY, JSON.stringify(db)); } catch (e) { /* relu au prochain lancement */ }
+  }
   function save() {
+    if (db.draft) db.draft.maj = new Date().toISOString();
     try { localStorage.setItem(KEY, JSON.stringify(db)); }
     catch (e) { toast('Impossible d’enregistrer : mémoire du téléphone pleine ?'); }
   }
@@ -63,7 +72,7 @@
   const fmtVal = (e, v) => (e.type === 'secs' ? fmtSecs(v) : v + (e.type === 'cycles' ? ' cycles' : ''));
   function dose(item) {
     const e = EX[item.id];
-    const r = item.min === item.max ? fmtVal(e, item.max) : (e.type === 'secs' ? item.min + '-' + fmtSecs(item.max) : item.min + '-' + item.max + (e.type === 'cycles' ? ' cycles' : ''));
+    const r = item.min === item.max ? fmtVal(e, item.max) : (e.type === 'secs' ? (item.max >= 60 ? fmtSecs(item.min) + ' à ' + fmtSecs(item.max) : item.min + '-' + item.max + ' s') : item.min + '-' + item.max + (e.type === 'cycles' ? ' cycles' : ''));
     return (item.series > 1 ? item.series + ' × ' : '') + r + (e.cote ? ' par côté' : '');
   }
 
@@ -356,11 +365,17 @@
     sheetTimer = setInterval(f, 200);
     stopChrono = () => {
       const s = Math.floor((Date.now() - t0) / 1000);
-      db.draft.ex[it.id].sets[k].v = s; save();
-      closeSheet(); toggleSet(k, true);
+      validateOrNote(it, k, s);
     };
   }
   let stopChrono = null;
+  function validateOrNote(it, k, v) {
+    closeSheet();
+    if (v >= it.min) { db.draft.ex[it.id].sets[k].v = v; save(); toggleSet(k, true); return; }
+    if (v > 0) { db.draft.ex[it.id].sets[k].v = v; save(); }
+    renderSessionKeepScroll();
+    toast(v > 0 ? 'Noté ' + fmtVal(EX[it.id], v) + ', sous le minimum : coche si tu t’arrêtes là.' : 'Rien de noté.');
+  }
   function openBreath(k) {
     const it = curIt(), [ex, inh] = EX[it.id].scene.tempo || [6, 4];
     let n = 0, phase = 'in', t = 0, alive = true;
@@ -375,7 +390,7 @@
       sheetTimer = setTimeout(step, t * 1000);
     };
     sheetTimer = setTimeout(step, 600);
-    stopBreath = () => { if (!alive) return; alive = false; clearTimeout(sheetTimer); db.draft.ex[it.id].sets[k].v = n; save(); closeSheet(); toggleSet(k, true); };
+    stopBreath = () => { if (!alive) return; alive = false; clearTimeout(sheetTimer); validateOrNote(it, k, n); };
     onClose = () => { alive = false; clearTimeout(sheetTimer); };
   }
   let stopBreath = null;
@@ -521,5 +536,6 @@
 
   fetch('videos.json').then((r) => (r.ok ? r.json() : {})).then((v) => { VID = v || {}; render(); }).catch(() => render());
   render();
+  if (closedMsg) setTimeout(() => toast(closedMsg), 400);
   if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch((e) => console.warn('Hors ligne indisponible', e));
 })();
