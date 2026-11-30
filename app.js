@@ -16,13 +16,16 @@
   }
   let db = load();
   // Séance oubliée (rien touché depuis 3 h) : on garde ce qui est fait, à l'heure de la dernière action.
-  let closedMsg = '';
-  if (db.draft && Date.now() - new Date(db.draft.maj || db.draft.debut) > 3 * 3600e3) {
+  function closeStale() {
+    if (!db.draft || Date.now() - new Date(db.draft.maj || db.draft.debut) <= 3 * 3600e3) return '';
     const d = db.draft, done = Object.values(d.ex).some((x) => x.sets.some((t) => t.ok));
-    if (done) { d.fin = d.maj || d.debut; delete d.i; db.sessions.push(d); closedMsg = 'Séance laissée ouverte : enregistrée avec ce qui était fait.'; }
+    let msg = '';
+    if (done) { d.fin = d.maj || d.debut; delete d.i; db.sessions.push(d); msg = 'Séance laissée ouverte : enregistrée avec ce qui était fait.'; }
     db.draft = null;
     try { localStorage.setItem(KEY, JSON.stringify(db)); } catch (e) { /* relu au prochain lancement */ }
+    return msg;
   }
+  const closedMsg = closeStale();
   function save() {
     if (db.draft) db.draft.maj = new Date().toISOString();
     try { localStorage.setItem(KEY, JSON.stringify(db)); }
@@ -97,7 +100,12 @@
       if (!on && lock) { await lock.release(); lock = null; }
     } catch (e) { lock = null; }
   }
-  document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && db.draft) keepAwake(true); });
+  document.addEventListener('visibilitychange', () => {
+    if (document.visibilityState !== 'visible') return;
+    const m = closeStale();
+    if (m) { keepAwake(false); view = null; tab = 'home'; render(); toast(m); return; }
+    if (db.draft) keepAwake(true);
+  });
   let tt = 0;
   function toast(msg) {
     let t = $('.toast'); if (!t) { t = document.createElement('div'); t.className = 'toast'; t.setAttribute('role', 'status'); document.body.appendChild(t); }

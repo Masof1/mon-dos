@@ -11,10 +11,10 @@
     'respiration-9090': {
       nom: 'Respiration 90/90 au mur', court: '90/90', type: 'cycles', unite: 'cycles',
       mat: 'Un mur, le sol', tenue: 0,
-      consigne: 'Inspire par le nez en écartant les côtes sur les côtés, souffle à fond.',
+      consigne: 'Inspire par le nez en ouvrant les côtes tout autour, côtés et dos, souffle à fond.',
       points: [
         'Allongé sur le dos, pieds à plat contre le mur, hanches et genoux à 90°.',
-        'Inspire lentement par le nez : les côtes s’écartent sur les côtés, pas le ventre qui gonfle.',
+        'Inspire lentement par le nez : les côtes s’ouvrent tout autour, sur les côtés et dans le dos, pas seulement le ventre.',
         'Souffle à fond par la bouche, longtemps. Le bas du dos se pose au sol.',
       ],
       attention: 'Symétrique : les deux côtés pareils, pas de version « côté creux ».',
